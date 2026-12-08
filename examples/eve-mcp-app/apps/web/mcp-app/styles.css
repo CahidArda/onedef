@@ -1,0 +1,5 @@
+/* The app's own stylesheet. Vite's root is mcp-app/, so point Tailwind at the
+   components it should scan for class names. */
+@import "../app/globals.css";
+@source "../app";
+@source "../components";
