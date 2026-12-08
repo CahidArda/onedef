@@ -1,5 +1,5 @@
-import { AgentChat } from "@/app/_components/agent-chat";
+import { Dashboard } from "@/app/_components/dashboard";
 
 export default function Page() {
-  return <AgentChat />;
+  return <Dashboard />;
 }

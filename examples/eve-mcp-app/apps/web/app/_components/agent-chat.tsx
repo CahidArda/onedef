@@ -40,15 +40,20 @@ const AGENT_NAME = WEB_CHAT_AGENT ?? DEFAULT_AGENT_NAME;
 export function AgentChat({
   sessionId,
   sessionless = false,
+  embedded = false,
+  onNewChat,
 }: {
   readonly sessionId?: string;
   readonly sessionless?: boolean;
+  /** Render inside a container (a sidebar) instead of filling the page. */
+  readonly embedded?: boolean;
+  readonly onNewChat?: () => void;
 }) {
   const [cancellationError, setCancellationError] = useState<string>();
   const [hasInputText, setHasInputText] = useState(false);
   const hasSubmittedMessage = useRef(false);
   const replaceSessionRoute = (nextSessionId: string) => {
-    if (sessionId !== undefined) return;
+    if (embedded || sessionId !== undefined) return;
     const pathname = `/s/${encodeURIComponent(nextSessionId)}`;
     if (window.location.pathname === pathname) return;
     // Framework routers (Next.js, TanStack Router) patch window.history; navigating
@@ -167,9 +172,18 @@ export function AgentChat({
   );
 
   return (
-    <main className="flex h-dvh flex-col overflow-hidden bg-background text-foreground">
+    <main
+      className={cn(
+        "flex flex-col overflow-hidden bg-background text-foreground",
+        embedded ? "relative h-full" : "h-dvh",
+      )}
+    >
       {showConversationLayout ? (
-        <ChatHeader canStartNewChat={activeSessionId !== undefined} />
+        <ChatHeader
+          canStartNewChat={activeSessionId !== undefined}
+          embedded={embedded}
+          onNewChat={onNewChat}
+        />
       ) : null}
 
       {showConversationLayout ? (
@@ -217,13 +231,19 @@ export function AgentChat({
         className={cn(
           "mx-auto w-full px-4 sm:px-6",
           showConversationLayout
-            ? "fixed bottom-0 left-1/2 z-20 max-w-3xl -translate-x-1/2 bg-gradient-to-t from-background via-background to-transparent pt-4 pb-6"
+            ? embedded
+              ? "absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-background via-background to-transparent pt-4 pb-4"
+              : "fixed bottom-0 left-1/2 z-20 max-w-3xl -translate-x-1/2 bg-gradient-to-t from-background via-background to-transparent pt-4 pb-6"
             : "flex max-w-xl flex-1 flex-col items-center justify-center gap-8 pb-[10vh]",
         )}
       >
         {showConversationLayout ? null : (
           <div className="flex flex-col items-center gap-3 text-center">
-            <h1 className="font-medium text-5xl tracking-tighter">{AGENT_NAME}</h1>
+            <h1
+              className={cn("font-medium tracking-tighter", embedded ? "text-2xl" : "text-5xl")}
+            >
+              {embedded ? "Ask the agent" : AGENT_NAME}
+            </h1>
           </div>
         )}
         <div className="w-full">{composer}</div>
@@ -281,16 +301,29 @@ function ErrorMessage({ message }: { readonly message: string }) {
   );
 }
 
-function ChatHeader({ canStartNewChat }: { readonly canStartNewChat: boolean }) {
+function ChatHeader({
+  canStartNewChat,
+  embedded,
+  onNewChat,
+}: {
+  readonly canStartNewChat: boolean;
+  readonly embedded: boolean;
+  readonly onNewChat?: () => void;
+}) {
   return (
-    <header className="pointer-events-none fixed top-0 right-0 left-0 z-20 h-14">
+    <header
+      className={cn(
+        "pointer-events-none top-0 right-0 left-0 z-20 h-14",
+        embedded ? "absolute" : "fixed",
+      )}
+    >
       <div className="relative mx-auto flex h-full w-full max-w-3xl items-center justify-center bg-background px-24">
         <span className="truncate text-muted-foreground text-sm">{AGENT_NAME}</span>
         {canStartNewChat ? (
           <Button
             aria-label="Start a new chat"
-            className="pointer-events-auto fixed top-3 right-6 pr-4"
-            onClick={() => window.location.assign("/s")}
+            className={cn("pointer-events-auto top-3 right-6 pr-4", embedded ? "absolute" : "fixed")}
+            onClick={() => (onNewChat ? onNewChat() : window.location.assign("/s"))}
             size="sm"
             type="button"
             variant="ghost"
