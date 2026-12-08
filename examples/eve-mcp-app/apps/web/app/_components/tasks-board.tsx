@@ -48,8 +48,8 @@ export function TasksBoard() {
   const act = (method: string, path: string, body?: unknown) =>
     call(method, path, body).then(refresh, (cause: unknown) => setError(String(cause)));
 
-  const add = async (event: FormEvent) => {
-    event.preventDefault();
+  const add = async (event?: FormEvent) => {
+    event?.preventDefault();
     if (!title.trim()) return;
     await act("POST", "/api/tasks", { title });
     setTitle("");
@@ -68,13 +68,19 @@ export function TasksBoard() {
       </header>
 
       <form className="flex gap-2" onSubmit={add}>
+        {/* Click and Enter, not only submit: a sandboxed MCP App iframe may not allow form submission. */}
         <Input
           aria-label="New task"
           onChange={(event) => setTitle(event.currentTarget.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") void add(event);
+          }}
           placeholder="Add a task…"
           value={title}
         />
-        <Button type="submit">Add</Button>
+        <Button onClick={() => void add()} type="button">
+          Add
+        </Button>
       </form>
 
       {error ? <p className="text-destructive text-sm">{error}</p> : null}

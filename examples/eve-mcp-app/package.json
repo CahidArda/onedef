@@ -14,10 +14,12 @@
     "eval": "eve eval",
     "start": "eve start",
     "typecheck": "tsc",
-    "dev:web": "next dev apps/web",
-    "build:web": "next build apps/web"
+    "dev:web": "pnpm build:mcp-app && next dev apps/web",
+    "build:web": "pnpm build:mcp-app && next build apps/web",
+    "build:mcp-app": "vite build --config apps/web/mcp-app/vite.config.ts"
   },
   "dependencies": {
+    "@modelcontextprotocol/ext-apps": "^2.0.4",
     "@shadcn/react": "0.3.1",
     "@shikijs/core": "4.6.0",
     "@shikijs/engine-javascript": "4.6.0",
@@ -47,10 +49,14 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
     "@types/node": "~26.6.6",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
     "just-bash": "^3.6.2",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "vite": "^8.3.8",
+    "vite-plugin-singlefile": "^2.3.4"
   }
 }
